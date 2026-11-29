@@ -14,7 +14,14 @@ properties:
   runId: { $ref: "https://alphega.io/agentry/schemas/common/defs/v1.json#/$defs/uuidv7" }
   seq: { type: integer, minimum: 1 }
   turn: { type: integer, minimum: 1 }
-  step: { type: integer, minimum: 1 }
+  step:
+    description: >-
+      The step within the turn (1-based). 0 is the position before the turn's
+      first model call, at `sessionStart` (HOOK-091 reading): only a
+      `hook.decision`, an `error`, or an `escalation.raised` raised there has
+      step 0 (Area 5 amendment 2026-11-28).
+    type: integer
+    minimum: 0
   type:
     enum:
       - session.created
@@ -97,6 +104,9 @@ allOf:
       required: [type, runId]
       properties: { type: { const: hook.decision } }
     then: { required: [turn, step] }
+  # step 0 is sessionStart's position (Area 5 amendment 2026-11-28)
+  - if: { required: [step], properties: { step: { const: 0 } } }
+    then: { properties: { type: { enum: [hook.decision, error, escalation.raised] } } }
   # context events carry their position (Area 7 amendment 2026-11-01)
   - if: { properties: { type: { const: context.retrieved } } }
     then: { required: [turn] }
