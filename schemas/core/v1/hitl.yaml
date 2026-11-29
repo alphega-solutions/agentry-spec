@@ -165,7 +165,7 @@ $defs:
       sessionId: { $ref: "https://alphega.io/agentry/schemas/common/defs/v1.json#/$defs/uuidv7" }
       runId: { $ref: "https://alphega.io/agentry/schemas/common/defs/v1.json#/$defs/uuidv7" }
       turn: { type: integer, minimum: 1 }
-      step: { type: integer, minimum: 1 }
+      step: { type: integer, minimum: 0, description: "0 for an escalation raised at `sessionStart`, before the turn's first model call (Area 5 amendment 2026-11-28)." }
       tenant: { type: string, minLength: 1 }
       snapshotHash: { $ref: "https://alphega.io/agentry/schemas/common/defs/v1.json#/$defs/sha256" }
       sources:
