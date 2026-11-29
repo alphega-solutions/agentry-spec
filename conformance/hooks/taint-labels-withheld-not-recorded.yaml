@@ -17,7 +17,8 @@ description: >-
     result taints the session. Step 3 calls send_note (c3): the session is
     tainted but its label set is empty, so the egress condition does not
     hold and, with no other condition holding, no taint decision is
-    emitted (HOOK-124); send_note is dispatched. The checkpoint's
+    emitted (HOOK-124); send_note is dispatched, and its untrusted result
+    is recorded as a later tainting provenance (HOOK-126). The checkpoint's
     `taint.labels` is absent or empty (PORT-030: absent means none).
   - $sUntainted: step 1 calls read_profile (c1), whose `pii` result is
     delivered. Nothing untrusted enters context, so the session is not
@@ -185,7 +186,7 @@ expect:
       checkpoint:
         taint:
           tainted: true
-          provenances: ["tool:fetch_external"]
+          provenances: ["tool:fetch_external", "tool:send_note"]
           # absent or empty: not (present and non-empty)
           labels: { $not: { $all: [{ $any: true }, { $not: { $len: 0 } }] } }
     $sUntainted:

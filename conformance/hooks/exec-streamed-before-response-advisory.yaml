@@ -102,6 +102,9 @@ expect:
       - arguments: { point: beforeResponse, content: [{ type: text, text: "SYN-STREAM-0040 part two." }] }
   delivered:
     $s:
-      deltas: ["SYN-STREAM-", "0040 part ", "two."]
+      deltas:
+        - { type: model.delta, payload: { text: "SYN-STREAM-" } }
+        - { type: model.delta, payload: { text: "0040 part " } }
+        - { type: model.delta, payload: { text: "two." } }
       text: "SYN-STREAM-0040 part two."
       fallback: false

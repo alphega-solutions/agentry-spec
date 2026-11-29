@@ -286,3 +286,12 @@ A driver that implements crash points, restart and cancellation of an active run
 
   The runner now binds the placeholder as soon as an event of the action is persisted, from that event's `sessionId`, before it evaluates any sibling's `startAfter`. Binding from the outcome is unchanged.
 - **`storage.crash-after-append-rebuilt`.** Two `run.ended` items asserted `turn`. The event schema requires `turn` only on turn, model, tool, decision, escalation and context events (CORE-150 as amended 2026-11-14), and no other fixture asserts it on `run.ended`. The two items no longer assert it.
+
+## Amendment 2026-11-28 — fixture fixes from a hooks implementation driver
+
+A driver that runs hooks at every point, from all four sources, reached fixture expectations that no driver had reached before. None of these changes a requirement.
+
+- **`hook.exec-streamed-before-response-advisory`.** `expect.delivered` listed the deltas as strings. A delivered delta is a `model.delta` event with its envelope (CORE-162), as `core.model-delta-ephemeral` asserts. No implementation could pass both. The deltas are now listed as `model.delta` events with their text.
+- **`hook.taint-labels-withheld-not-recorded`.** `send_note` is untrusted and returns `ok`, so its result is a later tainting provenance once delivered (HOOK-126 as amended 2026-11-01: "every untrusted tool result counts"), as `hook.taint-provenances-recorded` reads it. The checkpoint asserted `provenances: ["tool:fetch_external"]` exactly. It now lists `tool:send_note` as well. The fixture's point, that a withheld result's labels are not recorded, is unchanged.
+- **`core.hook-annotate-labels-part`, `core.hook-binary-in-place-edit-rejected`, `core.hook-removes-binary-part`, `core.hook-replaces-attachment-with-derived-text`.** Each replaces the deployment without `attachmentSources`, then passes an attachment with source `upload`. CORE-121 (amendment "declaring the source") requires that attachment to be rejected with `agentry.content.attachment_source` before the run starts, so no hook could run. Each deployment now declares `attachmentSources: [upload]`.
+- **`tool.pipeline-rewrite-after-approval-reescalates`.** In `$sTaint`, the first run must dispatch `lookup` (c1), whose untrusted result taints the session so that `update_record` (c2) escalates at stage 5. `absentEvents` forbade any `tool.call` in that run. It now forbids only c2's.

@@ -193,7 +193,7 @@ expect:
           - { type: run.ended, runId: $rT3, payload: { reason: responded } }
       absentEvents:
         - { type: tool.call, payload: { arguments: { value: v1 } } }
-        - { type: tool.call, runId: $rT1 }
+        - { type: tool.call, runId: $rT1, payload: { callId: c2 } }
         - { type: tool.call, runId: $rT2 }
         - { type: policy.decision, runId: $rT2 }
         - { type: policy.decision, runId: $rT3 }
