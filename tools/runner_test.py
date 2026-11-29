@@ -186,6 +186,31 @@ def test_a_crashed_action_binds_its_session() -> None:
     assert fr.env["$s"] == "s9"
 
 
+class NestedClient:
+    """Action r1 persists events in two sessions: its own `x.started`, then its child's `x.marked`,
+    then its own `x.marked`, as a session that delegates does."""
+
+    def call(self, method, params=None):
+        if method != "settle":
+            return {}
+        events = [{"process": "main", "requestId": "r1", "event": {"type": kind, "seq": seq, "sessionId": sid,
+                                                                     "payload": {"who": sid}}}
+                  for kind, seq, sid in (("x.started", 1, "root"), ("x.marked", 1, "child"), ("x.marked", 2, "root"))]
+        return {"now": "2026-01-01T00:00:00Z", "events": events, "waiting": [], "crashed": [],
+                "completed": [{"requestId": "r1", "outcome": {"ok": True, "sessionId": "root"}}]}
+
+
+def test_capture_reads_the_step_session_unless_named() -> None:
+    """fixture.yaml `capture`: the first matching event in the step's session, or in `session`."""
+    fr = FixtureRun(NestedClient(), {"id": "t", "script": []})
+    fr.env["$c"] = "child"
+    fr.run_actions([{"action": "run", "bind": "$s", "tenant": "t1", "capture": [
+        {"event": {"type": "x.marked"}, "bind": {"payload.who": "$own"}},
+        {"session": "$c", "event": {"type": "x.marked"}, "bind": {"payload.who": "$theirs"}},
+    ]}], "script[0]", separate=False)
+    assert (fr.env["$own"], fr.env["$theirs"]) == ("root", "child")
+
+
 class SnapshotStoreClient:
     """A tiny, honest in-memory snapshot store behind `port.call`, for running the
     real snapshot port cases. `leak=True` ignores the tenant on `get` (a bug)."""

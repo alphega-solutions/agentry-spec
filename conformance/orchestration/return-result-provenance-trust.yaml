@@ -12,7 +12,9 @@ description: >-
     the parent model receives has provenance agent:helper and labels
     [pii]. The result is trusted (ORCH-052 as amended 2026-11-02): the
     parent stays untainted, its next update_record call raises no taint
-    `policy.decision` and is dispatched.
+    `policy.decision` and is dispatched. update_record is untrusted, so its
+    own result then taints the parent: the checkpoint's only tainting
+    provenance is tool:update_record, never agent:helper.
   - $sU (control): the child calls lookup, then chart, then notes, so it is
     tainted by chart. The parent's tool.result has `provenances` exactly
     ["agent:helper", "tool:chart", "tool:notes"] — agent:helper followed by
@@ -205,7 +207,8 @@ expect:
   sessions:
     $sT:
       state: idle
-      checkpoint: { taint: { tainted: false } }
+      # agent:helper never taints; update_record's own untrusted result does (HOOK-120)
+      checkpoint: { taint: { tainted: true, provenances: ["tool:update_record"] } }
       events:
         mode: subsequence
         items:

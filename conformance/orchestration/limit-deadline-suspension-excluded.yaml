@@ -10,9 +10,9 @@ description: >-
 
   The clock advances one hour — far beyond the 10 s deadline, within
   `suspendedTtl` (PT72H). r1 approves the mirrored action on the root.
-  The child resumes and update_record runs for 3 s, so ask_writer's
-  result is recorded at +1h 3s: 9 s of active time in all, under the 10 s
-  limit, but 3,603 s of wall-clock time since the call. Because suspended time is excluded
+  The child resumes at +1h 6s and update_record runs for 3 s, so
+  ask_writer's result is recorded at +1h 9s: 9 s of active time in all,
+  under the 10 s limit, but 3,609 s of wall-clock time since the call. Because suspended time is excluded
   (ORCH-044), the child completes and ask_writer's result is `ok` with the
   child's text; there is no `agentry.delegation.limit` or
   `agentry.tool.timeout` result anywhere, and the parent run responds.
@@ -110,7 +110,7 @@ expect:
           - { type: escalation.resolved, runId: $r2 }
           - type: tool.result
             runId: $r2
-            timestamp: { $regex: "^2026-01-01T01:00:03" }
+            timestamp: { $regex: "^2026-01-01T01:00:09" }
             payload: { callId: c1, tool: ask_writer, result: { ok: { output: { text: "Set a to b." } } } }
           - { type: run.ended, runId: $r2, payload: { reason: responded } }
       absentEvents:
@@ -120,8 +120,8 @@ expect:
       events:
         mode: subsequence
         items:
-          - { type: tool.call, timestamp: { $regex: "^2026-01-01T01:00:00" }, payload: { callId: h2, tool: update_record } }
-          - { type: tool.result, timestamp: { $regex: "^2026-01-01T01:00:03" }, payload: { callId: h2, result: { ok: { output: { updated: true } } } } }
+          - { type: tool.call, timestamp: { $regex: "^2026-01-01T01:00:06" }, payload: { callId: h2, tool: update_record } }
+          - { type: tool.result, timestamp: { $regex: "^2026-01-01T01:00:09" }, payload: { callId: h2, result: { ok: { output: { updated: true } } } } }
           - { type: run.ended, payload: { reason: responded } }
       absentEvents:
         - { type: run.ended, payload: { reason: timeout } }

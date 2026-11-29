@@ -237,15 +237,21 @@ class FixtureRun:
             if isinstance(st.get("bindResult"), str):
                 self.env[st["bindResult"]] = out.get("bundle") or out.get("report") or out
             for j, cap in enumerate(st.get("capture") or []):
-                self.capture(cap, self.events_by_request[rid], f"{where}[{k}].capture[{j}]")
+                self.capture(cap, self.events_by_request[rid], f"{where}[{k}].capture[{j}]",
+                             cap.get("session") or st.get("session") or st.get("bind"))
             if "expect" in st and not (self.armed_crash and crashed_any):
                 self.match_outcome(st["expect"], out, f"{where}[{k}].expect", rid)
         if crashed_any:
             self.armed_crash = False
         return results
 
-    def capture(self, cap: dict, events: list[dict], where: str) -> None:
+    def capture(self, cap: dict, events: list[dict], where: str, session: Any = None) -> None:
+        """`event` selects the first matching event in the capture's `session`, or else the step's
+        session (fixture.yaml `capture`); an action can persist events in several sessions."""
         pattern = cap.get("event") or {}
+        sid = self.env.get(session) if isinstance(session, str) and session.startswith("$") else session
+        if sid:
+            events = [e for e in events if e.get("sessionId") == sid]
         for e in events:
             env = self.m.first(pattern, e, self.env)
             if env is None:
